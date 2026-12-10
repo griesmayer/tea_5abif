@@ -37,6 +37,23 @@ async function addClick() {
     nameInput.focus();
 }
 
+async function deleteTea(id) {
+  const statusEl = document.getElementById("status");
+  try {
+    const res = await fetch(`/teas/${id}`, { method: "DELETE" });
+    if (res.status === 204) {
+      statusEl.textContent = `Tea ${id} removed.`
+    }
+    else {
+      throw new Error(`HTTP ${res.status}`);
+    }
+  }
+  catch (err) {
+    console.log(err);
+    statusEl.textContent = `Error while removing! ${err.message}`
+  }
+}
+
 async function fetchTea() {
     const statusEl = document.getElementById("status");
     const tbody = document.querySelector("#tea-table tbody");
@@ -56,7 +73,17 @@ async function fetchTea() {
             tdName.textContent = tea.name;
             const tdCategory = document.createElement("td");
             tdCategory.textContent = tea.category;
-            tr.append(tdId, tdName, tdCategory);
+
+            const delBtn = document.createElement("button");
+            delBtn.textContent = "Delete";
+            delBtn.className = "delete-btn";
+            delBtn.onclick = async () => {
+              console.log(tea.id);
+              await deleteTea(tea.id);
+              await fetchTea();
+            };
+
+            tr.append(tdId, tdName, tdCategory, delBtn);
             tbody.appendChild(tr);
         }
 
